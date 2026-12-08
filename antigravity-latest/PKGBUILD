@@ -1,8 +1,8 @@
 # Maintainer: You
 pkgname=antigravity-latest
-pkgver=0.0.0
+pkgver=2.38.0
 pkgrel=1
-_build=0
+_build=4725664708952064
 pkgdesc='Google Antigravity 2.0 multi-agent orchestration platform'
 arch=('x86_64')
 url='https://antigravity.google/product/antigravity-2'
@@ -44,12 +44,12 @@ source_x86_64=(
   "Antigravity-${pkgver}-${_build}-x86_64.tar.gz::https://storage.googleapis.com/antigravity-public/antigravity-hub/${pkgver}-${_build}/linux-x64/Antigravity.tar.gz"
 )
 b2sums=(
-  'SKIP'
-  'SKIP'
-  'SKIP'
+  '5ddbe6d35feddd637cc330749e571ab4649accff24c1cb98d67596856589a1b78faea2b556e8c6364815554c81d30a981b26c13c43f5bebdd942d2e009c880ac'
+  '2396f5a238e63a8150bd564f82bf9e1ee69c40a0e077e75b84c7658085b622faca30f79e1666c731d13589eaa1f5df7405d1869003652b6f9805e17481278db6'
+  '772849ebf4574dccc7d2fc30751baed10b4a5d4091c524f3d69938192387693501c0c54ea5b43fa2ed382f70ecdff369a4c65ce3d0f778c68712fa0c2b5e84b8'
 )
 b2sums_x86_64=(
-  'SKIP'
+  'b51410e43e4c6febad25039db76d65e26202097b18823a7eeda6f78b2d72ce7c8a42a2323b630e38146d116e66b8a89180bf2919d7ce6251724f68c28819b556'
 )
 
 package() {
