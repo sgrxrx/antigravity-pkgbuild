@@ -1,0 +1,66 @@
+# Maintainer: You
+pkgname=antigravity-latest
+pkgver=0.0.0
+pkgrel=1
+_build=0
+pkgdesc='Google Antigravity 2.0 multi-agent orchestration platform'
+arch=('x86_64')
+url='https://antigravity.google/product/antigravity-2'
+license=('LicenseRef-Google-Antigravity')
+depends=(
+  alsa-lib
+  at-spi2-core
+  cairo
+  dbus
+  expat
+  glib2
+  glibc
+  gtk3
+  libcups
+  libgcc
+  libx11
+  libxcb
+  libxcomposite
+  libxdamage
+  libxext
+  libxfixes
+  libxkbcommon
+  libxrandr
+  mesa
+  nspr
+  nss
+  pango
+  systemd-libs
+)
+provides=("antigravity=${pkgver}")
+conflicts=('antigravity')
+options=(!strip !debug)
+source=(
+  'antigravity.desktop'
+  'antigravity.sh'
+  'antigravity.png'
+)
+source_x86_64=(
+  "Antigravity-${pkgver}-${_build}-x86_64.tar.gz::https://storage.googleapis.com/antigravity-public/antigravity-hub/${pkgver}-${_build}/linux-x64/Antigravity.tar.gz"
+)
+b2sums=(
+  'SKIP'
+  'SKIP'
+  'SKIP'
+)
+b2sums_x86_64=(
+  'SKIP'
+)
+
+package() {
+  install -d "$pkgdir/opt"
+  cp -a "$srcdir"/Antigravity-*/ "$pkgdir/opt/Antigravity"
+
+  install -Dm755 antigravity.sh "$pkgdir/usr/bin/antigravity"
+  install -Dm644 antigravity.desktop "$pkgdir/usr/share/applications/antigravity.desktop"
+  install -Dm644 antigravity.png "$pkgdir/usr/share/pixmaps/antigravity.png"
+
+  install -d "$pkgdir/usr/share/licenses/$pkgname"
+  ln -s /opt/Antigravity/LICENSE.electron.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+  ln -s /opt/Antigravity/LICENSES.chromium.html -t "$pkgdir/usr/share/licenses/$pkgname"
+}

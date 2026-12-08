@@ -1,0 +1,51 @@
+name: Update Antigravity PKGBUILD
+
+on:
+  workflow_dispatch:
+    inputs:
+      force_rehash:
+        description: "Force re-hashing even if version/build hasn't changed"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-antigravity-pkgbuild
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check upstream & update PKGBUILD
+        id: update
+        env:
+          FORCE_REHASH: ${{ inputs.force_rehash }}
+        run: python3 scripts/update.py
+
+      - name: Commit & push update
+        if: steps.update.outputs.updated == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add antigravity-latest/PKGBUILD antigravity-latest/.SRCINFO
+          if ! git diff --cached --quiet; then
+            git commit -m "antigravity-latest: update to ${{ steps.update.outputs.version }} (build ${{ steps.update.outputs.build }})"
+            git push
+          fi
+
+      - name: Write workflow summary
+        run: |
+          if [ "${{ steps.update.outputs.updated }}" = "true" ]; then
+            echo "### Updated \`antigravity-latest\`" >> "$GITHUB_STEP_SUMMARY"
+            echo "- **Version:** \`${{ steps.update.outputs.version }}\`" >> "$GITHUB_STEP_SUMMARY"
+            echo "- **Build ID:** \`${{ steps.update.outputs.build }}\`" >> "$GITHUB_STEP_SUMMARY"
+            echo "- **Tarball:** ${{ steps.update.outputs.tarball_url }}" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "### Already up to date (\`${{ steps.update.outputs.version }}\`, build \`${{ steps.update.outputs.build }}\`)" >> "$GITHUB_STEP_SUMMARY"
+          fi
