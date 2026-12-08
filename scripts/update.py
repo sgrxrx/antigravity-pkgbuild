@@ -20,6 +20,9 @@ DOWNLOAD_PAGE_URL = "https://antigravity.google/download"
 ALLOWED_TARBALL_PREFIX = (
     "https://storage.googleapis.com/antigravity-public/antigravity-hub/"
 )
+LINUX_X64_TARBALL_RE = re.compile(
+    r"/antigravity-hub/([0-9]+(?:\.[0-9]+)+)-([0-9]+)/linux-x64/Antigravity\.tar\.gz"
+)
 RELEASE_RE = re.compile(r"/antigravity-hub/([0-9]+(?:\.[0-9]+)+)-([0-9]+)/")
 USER_AGENT = "antigravity-pkgbuild-updater/1.0"
 
@@ -39,32 +42,67 @@ def fetch_text(url: str, extra_headers: dict[str, str] | None = None) -> str:
         return resp.read().decode("utf-8", errors="replace")
 
 
-def fetch_latest_release() -> tuple[str, str]:
-    # Primary: Google's official Antigravity 2.0 auto-updater manifest
-    try:
-        manifest = fetch_text(
-            f"{MANIFEST_URL}?noCache={int(time.time())}",
-            extra_headers={"x-app-version": "0.0.0"},
-        )
-        if m := RELEASE_RE.search(manifest):
-            return validate_release(m.group(1), m.group(2))
-    except Exception as exc:
-        print(f"Manifest check failed ({exc}), trying download page fallback...", file=sys.stderr)
+def version_key(pkgver: str) -> tuple[int, ...]:
+    return tuple(int(part) for part in pkgver.split("."))
 
-    # Fallback: official download page (inline HTML or main JS bundle)
-    html = fetch_text(DOWNLOAD_PAGE_URL)
-    if m := RELEASE_RE.search(html):
+
+def match_release(text: str) -> tuple[str, str] | None:
+    if m := LINUX_X64_TARBALL_RE.search(text):
         return validate_release(m.group(1), m.group(2))
+    if m := RELEASE_RE.search(text):
+        return validate_release(m.group(1), m.group(2))
+    return None
 
+
+def fetch_from_download_page() -> tuple[str, str] | None:
+    html = fetch_text(DOWNLOAD_PAGE_URL, extra_headers={"Cache-Control": "no-cache"})
+    if found := match_release(html):
+        return found
+
+    page_host = urllib.parse.urlparse(DOWNLOAD_PAGE_URL).netloc
     for script_src in re.findall(r'<script[^>]+src="([^"]+\.js)"', html):
-        if "main" not in script_src:
-            continue
         js_url = urllib.parse.urljoin(DOWNLOAD_PAGE_URL, script_src)
+        if urllib.parse.urlparse(js_url).netloc != page_host:
+            continue
         js_body = fetch_text(js_url)
-        if m := RELEASE_RE.search(js_body):
-            return validate_release(m.group(1), m.group(2))
+        if found := match_release(js_body):
+            return found
 
-    raise RuntimeError("Could not detect latest Antigravity release from upstream.")
+    return None
+
+
+def fetch_from_manifest() -> tuple[str, str] | None:
+    manifest = fetch_text(
+        f"{MANIFEST_URL}?noCache={int(time.time())}",
+        extra_headers={"x-app-version": "0.0.0"},
+    )
+    return match_release(manifest)
+
+
+def fetch_latest_release() -> tuple[str, str]:
+    candidates: list[tuple[str, tuple[str, str]]] = []
+
+    # Check both sources: the download page often publishes new releases before
+    # the auto-updater manifest finishes staged rollout.
+    for label, fetcher in (
+        ("download page", fetch_from_download_page),
+        ("manifest", fetch_from_manifest),
+    ):
+        try:
+            if found := fetcher():
+                print(f"Source ({label}): {found[0]} (build {found[1]})")
+                candidates.append((label, found))
+        except Exception as exc:
+            print(f"Source ({label}) failed: {exc}", file=sys.stderr)
+
+    if not candidates:
+        raise RuntimeError("Could not detect latest Antigravity release from upstream.")
+
+    # Pick the highest version; on ties, prefer the download page (listed first)
+    # because it links directly to linux-x64/Antigravity.tar.gz.
+    chosen_label, chosen = max(candidates, key=lambda item: version_key(item[1][0]))
+    print(f"Selected ({chosen_label}): {chosen[0]} (build {chosen[1]})")
+    return chosen
 
 
 def validate_release(pkgver: str, build_id: str) -> tuple[str, str]:
