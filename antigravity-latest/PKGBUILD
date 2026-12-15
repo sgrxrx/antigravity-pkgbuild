@@ -1,8 +1,8 @@
 # Maintainer: You
 pkgname=antigravity-latest
-pkgver=2.41.0
+pkgver=2.41.1
 pkgrel=1
-_build=4809739280973824
+_build=6030960702128128
 pkgdesc='Google Antigravity 2.0 multi-agent orchestration platform'
 arch=('x86_64')
 url='https://antigravity.google/product/antigravity-2'
@@ -49,7 +49,7 @@ b2sums=(
   '772849ebf4574dccc7d2fc30751baed10b4a5d4091c524f3d69938192387693501c0c54ea5b43fa2ed382f70ecdff369a4c65ce3d0f778c68712fa0c2b5e84b8'
 )
 b2sums_x86_64=(
-  '89bd48352e48f9bfabb00b55ac7029e768f0808c29ab5362b803a6111f9ed21058c6e50eefe58069c178dcb095e9d2fd6910d27acb85f7a0359612654b745610'
+  'e1f8f192cb754e89940f474857f6f9f0c101e1f56af1033331bfc853adef7ea3107586c516d2438f30a27c58a0dfc077354c08a436a9abb15861d6b60c51126f'
 )
 
 package() {
