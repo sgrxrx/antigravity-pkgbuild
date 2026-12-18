@@ -7,10 +7,13 @@ import hashlib
 import os
 import re
 import sys
+import tarfile
+import tempfile
 import time
 import urllib.parse
 import urllib.request
 from pathlib import Path
+from typing import BinaryIO
 
 MANIFEST_URL = (
     "https://antigravity-hub-auto-updater-974169037036.us-central1.run.app"
@@ -122,21 +125,41 @@ def b2sum_file(path: Path) -> str:
     return hashlib.blake2b(path.read_bytes()).hexdigest()
 
 
+def check_launcher_target(archive: BinaryIO) -> None:
+    launcher = (PKG_DIR / "antigravity.sh").read_text(encoding="utf-8")
+    match = re.search(r"^exec /opt/Antigravity/([\w.-]+)\s", launcher, re.MULTILINE)
+    if not match:
+        raise RuntimeError("Cannot determine the executable from antigravity.sh.")
+
+    # package() installs the contents of Antigravity-*/ under /opt/Antigravity.
+    target = match.group(1)
+    with tarfile.open(fileobj=archive, mode="r|gz") as tar:
+        for member in tar:
+            parts = Path(member.name).parts
+            if len(parts) == 2 and parts[0].startswith("Antigravity-") and parts[1] == target:
+                if member.isfile() and member.mode & 0o111:
+                    return
+    raise RuntimeError(f"Tarball lacks executable Antigravity-*/{target}. Check antigravity.sh.")
+
+
 def b2sum_url(url: str) -> str:
     if not url.startswith(ALLOWED_TARBALL_PREFIX):
         raise ValueError(f"Refusing to download from unexpected URL: {url}")
 
-    print(f"Streaming tarball in memory for b2sum: {url}")
+    print(f"Downloading tarball for checksum and launcher validation: {url}")
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     hasher = hashlib.blake2b()
-    total_bytes = 0
-    with urllib.request.urlopen(req, timeout=180) as resp:
-        while chunk := resp.read(1024 * 1024):
-            hasher.update(chunk)
-            total_bytes += len(chunk)
+    with tempfile.TemporaryFile() as archive:
+        with urllib.request.urlopen(req, timeout=180) as resp:
+            while chunk := resp.read(1024 * 1024):
+                hasher.update(chunk)
+                archive.write(chunk)
 
-    if total_bytes < 10 * 1024 * 1024:
-        raise RuntimeError(f"Tarball unexpectedly small ({total_bytes} bytes); aborting.")
+        total_bytes = archive.tell()
+        if total_bytes < 10 * 1024 * 1024:
+            raise RuntimeError(f"Tarball unexpectedly small ({total_bytes} bytes); aborting.")
+        archive.seek(0)
+        check_launcher_target(archive)
 
     print(f"Verified {total_bytes / (1024 * 1024):.1f} MiB -> b2sum computed.")
     return hasher.hexdigest()

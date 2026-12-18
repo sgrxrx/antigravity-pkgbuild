@@ -13,4 +13,4 @@ if [[ -f "${FLAGS_FILE}" ]]; then
   done < "${FLAGS_FILE}"
 fi
 
-exec /opt/Antigravity/antigravity ${USER_FLAGS[@]+"${USER_FLAGS[@]}"} "$@"
+exec /opt/Antigravity/antigravity-app ${USER_FLAGS[@]+"${USER_FLAGS[@]}"} "$@"

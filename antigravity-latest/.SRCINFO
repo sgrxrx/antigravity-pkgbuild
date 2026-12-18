@@ -1,7 +1,7 @@
 pkgbase = antigravity-latest
 	pkgdesc = Google Antigravity 2.0 multi-agent orchestration platform
 	pkgver = 2.42.0
-	pkgrel = 1
+	pkgrel = 2
 	url = https://antigravity.google/product/antigravity-2
 	arch = x86_64
 	license = LicenseRef-Google-Antigravity
@@ -36,7 +36,7 @@ pkgbase = antigravity-latest
 	source = antigravity.sh
 	source = antigravity.png
 	b2sums = 5ddbe6d35feddd637cc330749e571ab4649accff24c1cb98d67596856589a1b78faea2b556e8c6364815554c81d30a981b26c13c43f5bebdd942d2e009c880ac
-	b2sums = 2396f5a238e63a8150bd564f82bf9e1ee69c40a0e077e75b84c7658085b622faca30f79e1666c731d13589eaa1f5df7405d1869003652b6f9805e17481278db6
+	b2sums = 59f2e48f87337d59852ba3e03c7d607faa65652479f6632b83f8c11bf97459a195a1fd4e5c35fa3d7cd3662f34c823a3632a96ff76672b51da99eab98891d3a0
 	b2sums = 772849ebf4574dccc7d2fc30751baed10b4a5d4091c524f3d69938192387693501c0c54ea5b43fa2ed382f70ecdff369a4c65ce3d0f778c68712fa0c2b5e84b8
 	source_x86_64 = Antigravity-2.42.0-6194469217894400-x86_64.tar.gz::https://storage.googleapis.com/antigravity-public/antigravity-hub/2.42.0-6194469217894400/linux-x64/Antigravity.tar.gz
 	b2sums_x86_64 = fd162d209d4586747d42874bd8d709914f26253ebc60e035e29ed91990e3532fd7bb13cb0f29b650872b5d54cda82adbc3e3bb2843b4813dac60034f1ec6749a
